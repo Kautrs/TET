@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teclado Isomórfico 19-TET + Modulador & Partitura — Rumptkgest</title>
+  <style>
+    :root {
+      --bg: #08080c;
+      --panel: #111018;
+      --border: #262336;
+      --text: #e4e4e7;
+      --muted: #9ca3af;
+      --accent: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.2rem;
+      gap: 0.9rem;
+    }
+    .header { text-align: center; max-width: 960px; }
+    .header h1 { font-size: 1.05rem; letter-spacing: 1px; color: #fff; margin-bottom: 0.25rem; }
+    .header p { font-size: 0.76rem; color: var(--muted); }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 0.76rem;
+    }
+    button, select {
+      background: #1d1a29;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.76rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active { background: #6b21a8; border-color: var(--accent); font-weight: bold; }
+    input[type="range"] { width: 90px; accent-color: var(--accent); cursor: pointer; }
+    
+    /* Partitura Matricial Kvant-Verk */
+    .score-panel {
+      background: #140c1f;
+      border: 1px solid #581c87;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .score-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: #d8b4fe;
+    }
+    .score-track {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+    .note-card {
+      min-width: 64px;
+      background: #1e162e;
+      border: 1px solid #3b285c;
+      border-radius: 5px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 0.72rem;
+      transition: 0.12s;
+    }
+    .note-card.current {
+      background: #6b21a8;
+      border-color: #f3e8ff;
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.45);
+    }
+    .note-card.done { opacity: 0.4; }
+    .note-card .keys { font-size: 0.85rem; font-weight: bold; color: #fff; margin-bottom: 2px; }
+    .note-card .lyric { font-size: 0.64rem; color: #c4b5fd; }
+
+    .readout {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: #d8b4fe;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      min-width: 400px;
+      text-align: center;
+    }
+    .keyboard-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 0.9rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .keyboard {
+      position: relative;
+      display: flex;
+      height: 210px;
+      width: 1120px;
+    }
+    .white-key {
+      width: 56px;
+      height: 210px;
+      background: #e4e4e7;
+      border: 1px solid #18181b;
+      border-radius: 0 0 6px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 8px 0;
+      color: #18181b;
+      font-size: 0.68rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .white-key.active { background: #c084fc; color: #fff; }
+    .white-key.target { box-shadow: inset 0 0 0 3px #a855f7; background: #f3e8ff; }
+    .key-bind { background: rgba(0,0,0,0.14); padding: 2px 6px; border-radius: 3px; font-size: 0.72rem; }
+    .black-key {
+      position: absolute;
+      top: 0;
+      width: 32px;
+      height: 126px;
+      background: #2e1065;
+      border: 1px solid #7e22ce;
+      border-radius: 0 0 5px 5px;
+      color: #e9d5ff;
+      font-size: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .black-key.active { background: #a855f7; color: #fff; border-color: #fff; }
+    .black-key.target { border: 2px solid #fff; background: #581c87; }
+    .black-key .key-bind { background: rgba(255,255,255,0.2); color: #fff; font-size: 0.66rem; }
+    .step-num { font-size: 0.56rem; opacity: 0.65; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>TECLADO ISOMÓRFICO 19-TET + MODULADOR & PARTITURA (COLEMAK)</h1>
+    <p>Estándar Musical Kvant-Verk · Notación Matricial de Pares Verticales</p>
+  </div>
+
+  <div class="controls">
+    <label>Timbre:
+      <select id="waveType">
+        <option value="sawtooth">Metales Marciales</option>
+        <option value="triangle">Órgano Austero</option>
+        <option value="square">Onda Cuadrada</option>
+        <option value="sine">Tono Puro</option>
+      </select>
+    </label>
+    <label>Modulador Base:
+      <input type="range" id="modRange" min="0" max="18" step="1" value="0">
+      <span id="modVal">+0 pasos (C4)</span>
+    </label>
+    <label>Volumen:
+      <input type="range" id="volRange" min="0.05" max="0.5" step="0.05" value="0.22">
+    </label>
+    <button id="btnDemo">▶ DEMO MARCHA</button>
+    <button id="btnPractice">🎯 PRÁCTICA CERO ERROR</button>
+  </div>
+
+  <div class="score-panel">
+    <div class="score-head">
+      <span><strong>PARTITURA MATRICIAL:</strong> «Vexil-Final» (19-TET)</span>
+      <span id="liveLyric" style="font-size: 0.95rem; font-weight: bold; color: #fff;">[ EN ESPERA ]</span>
+      <span id="practiceStatus">Presiona "Práctica Cero Error" para guiar tus dedos</span>
+    </div>
+    <div class="score-track" id="scoreTrack"></div>
+  </div>
+
+
+  <div class="readout" id="noteDisplay">Toca en Colemak: Pares [Z-R, X-S, C-T, V-D, B-H, K-N, M-E] y [Q-2, W-3, F-4, P-5, G-6, J-7, L-8]</div>
+
+  <div class="keyboard-wrap">
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <script>
+    const kb = document.getElementById('keyboard');
+    const display = document.getElementById('noteDisplay');
+    const waveSelect = document.getElementById('waveType');
+    const modRange = document.getElementById('modRange');
+    const modVal = document.getElementById('modVal');
+    const volRange = document.getElementById('volRange');
+    const scoreTrack = document.getElementById('scoreTrack');
+    const btnDemo = document.getElementById('btnDemo');
+    const btnPractice = document.getElementById('btnPractice');
+    const practiceStatus = document.getElementById('practiceStatus');
+
+    waveSelect.value = 'triangle'; // Órgano cálido por defecto
+
+    let audioCtx = null;
+    const keyMap = {};
+    const stepElements = {};
+    const activeKeys = new Set();
+    let transposeSteps = 0;
+
+    // Diccionario de Notas Musicales Reales -> Paso exacto en 19-TET (Base C4 = 0)
+    const noteToStep19 = {
+      'C4': 0,  'C#4': 1,  'Db4': 2,  'D4': 3,  'D#4': 4,  'Eb4': 5,  'E4': 6,  'E#4': 7,
+      'F4': 8,  'F#4': 9,  'Gb4': 10, 'G4': 11, 'G#4': 12, 'Ab4': 13, 'A4': 14, 'A#4': 15,
+      'Bb4': 16,'B4': 17, 'B#4': 18,
+      'C5': 19, 'C#5': 20, 'Db5': 21, 'D5': 22, 'D#5': 23, 'Eb5': 24, 'E5': 25, 'E#5': 26,
+      'F5': 27, 'F#5': 28, 'Gb5': 29, 'G5': 30, 'G#5': 31, 'Ab5': 32, 'A5': 33, 'A#5': 34,
+      'Bb5': 35,'B5': 36, 'C6': 38
+    };
+
+    const stepToName19 = Object.fromEntries(Object.entries(noteToStep19).map(([k, v]) => [v, k]));
+
+    // Tu melodía coral exacta a 2 manos (Mano Derecha + Mano Izquierda)
+    const anthemScore = [
+      // --- C5, B4, A4, G4, A4, A4 (Repetición 1) ---
+      { notes: ['C5', 'A4'], ms: 380, mod: 0, lyric: 'Mak-' },
+      { notes: ['B4', 'E4'], ms: 380, mod: 0, lyric: '-tk' },
+      { notes: ['A4', 'A4'], ms: 380, mod: 0, lyric: 'Rumptk-' },
+      { notes: ['G4', 'E4'], ms: 380, mod: 0, lyric: '-hoomt' },
+      { notes: ['A4', 'A4'], ms: 320, mod: 0, lyric: 'va-' },
+      { notes: ['A4', 'A4'], ms: 560, mod: 0, lyric: '-gum!' },
+
+      // --- C5, B4, A4, G4, A4, A4 (Repetición 2) ---
+      { notes: ['C5', 'A4'], ms: 380, mod: 0, lyric: 'Mor-' },
+      { notes: ['B4', 'E4'], ms: 380, mod: 0, lyric: '-tal' },
+      { notes: ['A4', 'A4'], ms: 380, mod: 0, lyric: 'alt' },
+      { notes: ['G4', 'E4'], ms: 380, mod: 0, lyric: 'rekt' },
+      { notes: ['A4', 'A4'], ms: 320, mod: 0, lyric: 'zert-' },
+      { notes: ['A4', 'A4'], ms: 560, mod: 0, lyric: '-um!' },
+
+      // --- C5, B4, A4, G4, A4, A4 (Repetición 3) ---
+      { notes: ['C5', 'A4'], ms: 380, mod: 0, lyric: 'Stal-' },
+      { notes: ['B4', 'E4'], ms: 380, mod: 0, lyric: '-kvo' },
+      { notes: ['A4', 'A4'], ms: 380, mod: 0, lyric: 'kopf' },
+      { notes: ['G4', 'E4'], ms: 380, mod: 0, lyric: 'šutz' },
+      { notes: ['A4', 'A4'], ms: 320, mod: 0, lyric: 'nu-' },
+      { notes: ['A4', 'A4'], ms: 560, mod: 0, lyric: '-lum!' },
+
+      // --- E5, D5, C5, B4, C5 (2 veces) ---
+      { notes: ['E5', 'C4'], ms: 380, mod: 0, lyric: 'Vex-' },
+      { notes: ['D5', 'G4'], ms: 380, mod: 0, lyric: '-il' },
+      { notes: ['C5', 'C4'], ms: 380, mod: 0, lyric: 'ik-' },
+      { notes: ['B4', 'G4'], ms: 380, mod: 0, lyric: '-kvo' },
+      { notes: ['C5', 'C4'], ms: 640, mod: 0, lyric: 'vird!' },
+
+      { notes: ['E5', 'C4'], ms: 380, mod: 0, lyric: 'Ti-' },
+      { notes: ['D5', 'G4'], ms: 380, mod: 0, lyric: '-kvo,' },
+      { notes: ['C5', 'C4'], ms: 380, mod: 0, lyric: 'ti-' },
+      { notes: ['B4', 'G4'], ms: 380, mod: 0, lyric: '-kvo' },
+      { notes: ['C5', 'C4'], ms: 640, mod: 0, lyric: 'vird!' },
+
+      // --- Martilleo en Gb4 (Tensión antes de subir) ---
+      { notes: ['Gb4', 'D4'], ms: 300, mod: 0, lyric: '¡Kvo!' },
+      { notes: ['Gb4', 'D4'], ms: 300, mod: 0, lyric: '¡Kvo!' },
+      { notes: ['Gb4', 'D4'], ms: 300, mod: 0, lyric: '¡Kvo!' },
+      { notes: ['Gb4', 'D4'], ms: 520, mod: 0, lyric: '¡STAL!' },
+
+      // --- Subida ascendente hacia Ab (+13 pasos en 19-TET) ---
+      { notes: ['C5', 'A4'], ms: 360, mod: 13, lyric: '¡VEX-' },
+      { notes: ['B4', 'E4'], ms: 360, mod: 13, lyric: '-IL' },
+      { notes: ['A4', 'A4'], ms: 360, mod: 13, lyric: 'FI-' },
+      { notes: ['G4', 'E4'], ms: 360, mod: 13, lyric: '-NAL!' },
+      { notes: ['A4', 'A4'], ms: 950, mod: 13, lyric: '¡VAGUM!' }
+    ];
+
+    let practiceMode = false;
+    let practiceIdx = 0;
+
+    function renderScore() {
+      scoreTrack.innerHTML = '';
+      anthemScore.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'note-card';
+        if (practiceMode && i === practiceIdx) card.classList.add('current');
+        if (practiceMode && i < practiceIdx) card.classList.add('done');
+        const modTag = item.mod > 0 ? ` ↑Ab` : '';
+        card.innerHTML = `<div class="keys">${item.notes.join('+')}${modTag}</div><div class="lyric">${item.lyric}</div>`;
+        scoreTrack.appendChild(card);
+      });
+      highlightTargetKey();
+    }
+
+    function highlightTargetKey() {
+      Object.values(stepElements).forEach(el => el.classList.remove('target'));
+      if (practiceMode && anthemScore[practiceIdx]) {
+        anthemScore[practiceIdx].notes.forEach(n => {
+          const st = noteToStep19[n];
+          if (stepElements[st]) stepElements[st].classList.add('target');
+        });
+      }
+    }
+
+    renderScore();
+
+    btnPractice.onclick = () => {
+      practiceMode = !practiceMode;
+      practiceIdx = 0;
+      btnPractice.classList.toggle('active', practiceMode);
+      practiceStatus.textContent = practiceMode
+        ? `Toca las notas iluminadas: [ ${anthemScore[0].notes.join(' + ')} ]`
+        : 'Modo libre activo';
+      renderScore();
+    };
+
+
+
+
+
+
+
+    let demoTimeout = null;
+    btnDemo.onclick = () => {
+      if (demoTimeout) {
+        clearTimeout(demoTimeout);
+        demoTimeout = null;
+        btnDemo.classList.remove('active');
+        return;
+      }
+      btnDemo.classList.add('active');
+      let i = 0;
+
+      function playNext() {
+        if (i >= anthemScore.length) {
+          btnDemo.classList.remove('active');
+          demoTimeout = null;
+          const liveEl = document.getElementById('liveLyric');
+          if (liveEl) liveEl.textContent = '[ FIN DE TRANSMISIÓN ]';
+          return;
+        }
+        const item = anthemScore[i];
+        transposeSteps = item.mod;
+        modRange.value = item.mod;
+        modVal.textContent = `+${item.mod} pasos`;
+
+        const cards = document.querySelectorAll('.note-card');
+        cards.forEach((c, idx) => c.classList.toggle('current', idx === i));
+        if (cards[i]) {
+          cards[i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+        const liveEl = document.getElementById('liveLyric');
+        if (liveEl) liveEl.textContent = `▶ CANTANDO: "${item.lyric}" (${item.notes.join(' + ')})`;
+
+        item.notes.forEach((n, handIdx) => {
+          const st = noteToStep19[n];
+          const octaveOffset = handIdx === 1 ? -19 : 0;
+          if (st !== undefined) triggerStep(st, octaveOffset);
+        });
+
+        i++;
+        demoTimeout = setTimeout(playNext, item.ms);
+      }
+      playNext();
+    };
+
+    const pairs = [
+      { base: 'z', sharp: 'r' }, { base: 'x', sharp: 's' }, { base: 'c', sharp: 't' },
+      { base: 'v', sharp: 'd' }, { base: 'b', sharp: 'h' }, { base: 'k', sharp: 'n' },
+      { base: 'm', sharp: 'e' }, { base: ',', sharp: 'i' }, { base: '.', sharp: 'o' },
+      { base: '/', sharp: null },
+      { base: 'q', sharp: '2' }, { base: 'w', sharp: '3' }, { base: 'f', sharp: '4' },
+      { base: 'p', sharp: '5' }, { base: 'g', sharp: '6' }, { base: 'j', sharp: '7' },
+      { base: 'l', sharp: '8' }, { base: 'u', sharp: '9' }, { base: 'y', sharp: '0' },
+      { base: ';', sharp: '-' }
+    ];
+
+    const BASE_FREQ = 261.6256;
+    const KEY_W = 56;
+    let stepCounter = 0;
+
+    function triggerStep(step, extraShift = 0) {
+      const effectiveStep = step + transposeSteps + extraShift;
+      const freq = BASE_FREQ * Math.pow(2, effectiveStep / 19);
+      playOrganTone(freq, step, effectiveStep);
+
+      const el = stepElements[step];
+      if (el) {
+        el.classList.add('active');
+        setTimeout(() => el.classList.remove('active'), 260);
+      }
+
+      if (practiceMode && anthemScore[practiceIdx]) {
+        const expectedNotes = anthemScore[practiceIdx].notes;
+        if (expectedNotes.some(n => noteToStep19[n] === step)) {
+          practiceIdx++;
+          if (practiceIdx >= anthemScore.length) {
+            practiceStatus.textContent = '✓ ¡Himno coral completado!';
+            practiceIdx = 0;
+          } else {
+            practiceStatus.textContent = `Siguiente: [ ${anthemScore[practiceIdx].notes.join(' + ')} ] (${anthemScore[practiceIdx].lyric})`;
+          }
+          renderScore();
+        }
+      }
+    }
+
+    pairs.forEach((pair, colIdx) => {
+      const baseStep = stepCounter++;
+      const noteName = stepToName19[baseStep] || `T-${baseStep}`;
+      const baseEl = document.createElement('div');
+      baseEl.className = 'white-key';
+      baseEl.innerHTML = `<span class="key-bind">${pair.base.toUpperCase()}</span><div><div>${noteName}</div><div class="step-num">#${baseStep}</div></div>`;
+      kb.appendChild(baseEl);
+      stepElements[baseStep] = baseEl;
+
+      keyMap[pair.base] = () => triggerStep(baseStep);
+      baseEl.addEventListener('pointerdown', e => { e.preventDefault(); triggerStep(baseStep); });
+
+      if (pair.sharp) {
+        const sharpStep = stepCounter++;
+        const sharpName = stepToName19[sharpStep] || `+${sharpStep}`;
+        const sharpEl = document.createElement('div');
+        sharpEl.className = 'black-key';
+        sharpEl.style.left = `${(colIdx + 0.68) * KEY_W - 16}px`;
+        sharpEl.innerHTML = `<span class="key-bind">${pair.sharp.toUpperCase()}</span><div><div>${sharpName}</div><div class="step-num">#${sharpStep}</div></div>`;
+        kb.appendChild(sharpEl);
+        stepElements[sharpStep] = sharpEl;
+
+        keyMap[pair.sharp] = () => triggerStep(sharpStep);
+        sharpEl.addEventListener('pointerdown', e => { e.preventDefault(); triggerStep(sharpStep); });
+      }
+    });
+
+    modRange.oninput = () => {
+      transposeSteps = parseInt(modRange.value);
+      const baseFreq = BASE_FREQ * Math.pow(2, transposeSteps / 19);
+
+      modVal.textContent = `+${transposeSteps} pasos (${baseFreq.toFixed(1)} Hz)`;
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (keyMap[k] && !activeKeys.has(k)) {
+        activeKeys.add(k);
+        keyMap[k]();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      activeKeys.delete(e.key.toLowerCase());
+    });
+
+    // Síntesis de Órgano Coral (3 tubos armónicos + ataque suave, cero sonido robótico)
+    function playOrganTone(freq, rawStep, effectiveStep) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const masterGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1100, now); // Calidez de tubos de madera/metal
+
+      const v = parseFloat(volRange.value) * 0.55;
+      masterGain.gain.setValueAtTime(0.001, now);
+      masterGain.gain.linearRampToValueAtTime(v, now + 0.06); // Ataque suave de órgano
+      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95); // Cola resonante de sala
+
+      // 3 tubos simultáneos: Fundamental (1x), Sub-octava grave (0.5x) y Armónico dulce (2x)
+      const pipes = [
+        { mult: 1.0, type: waveSelect.value, weight: 0.65 },
+        { mult: 0.5, type: 'sine',           weight: 0.45 },
+        { mult: 2.0, type: 'triangle',       weight: 0.20 }
+      ];
+
+      pipes.forEach(p => {
+        const osc = audioCtx.createOscillator();
+        const pipeGain = audioCtx.createGain();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(freq * p.mult, now);
+        pipeGain.gain.value = p.weight;
+        osc.connect(pipeGain);
+        pipeGain.connect(filter);
+        osc.start(now);
+        osc.stop(now + 0.98);
+      });
+
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      const noteLabel = stepToName19[rawStep] || `Paso #${rawStep}`;
+      display.innerHTML = `Nota <strong>${noteLabel}</strong> · Modulado <strong>+${transposeSteps}</strong> · <strong>${freq.toFixed(2)} Hz</strong>`;
+    }
+  </script>
+</body>
+</html>
