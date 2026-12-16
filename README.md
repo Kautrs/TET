@@ -1,7 +1,14 @@
-# 🎹 TECLADO ISOMÓRFICO 19-TET & HIMNO «VEXIL-FINAL» (`KVANT-VERK`)
+# 🟪 RUMPGESTKERLAGT // TECLADO ISOMÓRFICO 19-TET & HIMNO «VEXIL-FINAL»
 
 > **PROTOCOLO DE CANON ABIERTO (CC0 — DOMINIO PÚBLICO):**  
-> *Los eventos, leyes y estándares técnicos comprendidos entre el Decenario -10 (1890) y el Decenario +29 (1929) constituyen la base histórica fija de Rumptkgest. A partir del Decenario +30 (1930), el destino de la República Social Nacional queda completamente abierto a la libre interpretación, expansión y obra derivada de cualquier autor.*
+> *Base histórica fija de Rumptkgest (1890–1929); libre expansión a partir de 1930. Sintetizador microtonal, notación matricial y partitura liberados bajo Dominio Público (CC0 1.0).*
+
+## 🧭 Propósito Ideológico y Técnico (Ingeniería Acústica de Cero Error)
+**«La escala de 12 semitonos sacrificó la pureza armónica por comodidad mecánica; dividir la octava en 19 tonos devuelve la consonancia pura y elimina las irregularidades del piano.»**  
+Impulsado por la **Kvant-Verk** en el Año Cero (1900) y consagrado con la marcha coral **«Vexil-Final»** en el Decenario +29 (1929), este estándar sustituye tanto la afinación occidental de 12 notas como la asimetría del teclado tradicional por una **matriz isomórfica de pares verticales** (`Tecla Base` + `Tecla Superior ♯`). Permite modular cualquier melodía a las 19 tonalidades sin alterar la digitación e incluye síntesis aditiva de órgano de 3 tubos con teleprompter interactivo.
+
+* **Sintetizador Interactivo en Vivo:** [https://kautrs.github.io/TET/](https://kautrs.github.io/TET/)
+* **Folio de Referencia:** `DOC-ACU-01.0` · Estándar de Ingeniería de Cero Error.
 
 ---
 
