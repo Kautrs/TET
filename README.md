@@ -3,11 +3,6 @@
 > **PROTOCOLO DE CANON ABIERTO (CC0 — DOMINIO PÚBLICO):**  
 > *Los eventos, leyes y estándares técnicos comprendidos entre el Decenario -10 (1890) y el Decenario +29 (1929) constituyen la base histórica fija de Rumptkgest. A partir del Decenario +30 (1930), el destino de la República Social Nacional queda completamente abierto a la libre interpretación, expansión y obra derivada de cualquier autor.*
 
-![Licencia](https://shields.io)
-![Afinación](https://shields.io)
-![Distribución](https://shields.io)
-![Motor](https://shields.io)
-
 ---
 
 ## 📐 La Tesis: Ingeniería Acústica de Cero Error
